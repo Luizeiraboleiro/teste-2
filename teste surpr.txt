@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jogo do Amor 💖</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #ffe6eb;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    h1, h2, h3 {
+      color: #c2185b;
+    }
+    .hidden { display: none; }
+    button {
+      background-color: #e91e63;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover { background-color: #ad1457; }
+    input {
+      padding: 10px;
+      border: 2px solid #e91e63;
+      border-radius: 5px;
+      margin-top: 10px;
+    }
+    .balloon {
+      width: 60px;
+      height: 80px;
+      background: radial-gradient(circle at 30% 30%, #ff80ab, #e91e63);
+      border-radius: 50%;
+      display: inline-block;
+      margin: 10px;
+      position: relative;
+      cursor: pointer;
+    }
+    .balloon:after {
+      content: "";
+      width: 2px;
+      height: 30px;
+      background: #e91e63;
+      position: absolute;
+      top: 80px;
+      left: 29px;
+    }
+    #final {
+      background: url('https://upload.wikimedia.org/wikipedia/commons/4/45/Aracaju_-_Orla_de_Atalaia.jpg') center/cover no-repeat;
+      color: white;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-shadow: 2px 2px 8px #000;
+    }
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>💘 Jogo do Amor 💘</h1>
+
+  <!-- Fase 1: Login -->
+  <div id="fase1">
+    <h2>Bem-vinda ao nosso joguinho especial!</h2>
+    <p>Digite seu nome para começar:</p>
+    <input type="text" id="nome" placeholder="Seu nome">
+    <br>
+    <button onclick="iniciar()">Entrar</button>
+  </div>
+
+  <!-- Fase 2: Pergunta 1 -->
+  <div id="fase2" class="hidden">
+    <h2>Olá, <span id="mostrarNome"></span> 💕</h2>
+    <p>Qual o dia do nosso aniversário de namoro?</p>
+    <input type="text" id="resposta1" placeholder="Digite a data...">
+    <br>
+    <button onclick="verificar1()">Responder</button>
+  </div>
+
+  <!-- Fase 3: Pergunta 2 -->
+  <div id="fase3" class="hidden">
+    <h2>Perfeito 💞</h2>
+    <p>Qual é a nossa música?</p>
+    <input type="text" id="resposta2" placeholder="Digite o nome da música...">
+    <br>
+    <button onclick="verificar2()">Responder</button>
+  </div>
+
+  <!-- Fase 4: Estourar balões -->
+  <div id="fase4" class="hidden">
+    <h2>🎈 Estoure os balões para revelar o grande prêmio!</h2>
+    <div id="baloes"></div>
+  </div>
+
+  <!-- Fase 5: Surpresa -->
+  <div id="final" class="hidden">
+    <h1>🎉 Você me ganhou! 🎉</h1>
+    <h2>E de brinde vamos comemorar viajando para Aracaju! ✈️💖</h2>
+    <canvas id="fogos"></canvas>
+  </div>
+
+  <script>
+    function iniciar() {
+      const nome = document.getElementById("nome").value.trim();
+      if (!nome) { alert("Digite seu nome!"); return; }
+      document.getElementById("mostrarNome").innerText = nome;
+      document.getElementById("fase1").classList.add("hidden");
+      document.getElementById("fase2").classList.remove("hidden");
+    }
+
+    function verificar1() {
+      const resposta = document.getElementById("resposta1").value.trim().toLowerCase();
+      const validas = ["01 dezembro", "01/12", "1 dezembro", "primeiro de dezembro", "1 de dezembro"];
+      if (validas.some(v => resposta.includes(v))) {
+        document.getElementById("fase2").classList.add("hidden");
+        document.getElementById("fase3").classList.remove("hidden");
+      } else {
+        alert("Hmm... tenta lembrar direitinho 💕");
+      }
+    }
+
+    function verificar2() {
+      const resposta = document.getElementById("resposta2").value.trim().toLowerCase();
+      const validas = ["perfume belo", "perfume - belo", "perfume do belo", "a música perfume"];
+      if (validas.some(v => resposta.includes(v))) {
+        document.getElementById("fase3").classList.add("hidden");
+        iniciarBaloes();
+      } else {
+        alert("Tenta lembrar da nossa música 💖");
+      }
+    }
+
+    function iniciarBaloes() {
+      document.getElementById("fase4").classList.remove("hidden");
+      const container = document.getElementById("baloes");
+      container.innerHTML = "";
+      for (let i = 0; i < 15; i++) {
+        const b = document.createElement("div");
+        b.classList.add("balloon");
+        b.onclick = () => {
+          b.remove();
+          if (container.children.length === 0) mostrarFinal();
+        };
+        container.appendChild(b);
+      }
+    }
+
+    function mostrarFinal() {
+      document.getElementById("fase4").classList.add("hidden");
+      document.getElementById("final").classList.remove("hidden");
+      iniciarFogos();
+    }
+
+    // Efeito de fogos de artifício 🎆
+    function iniciarFogos() {
+      const canvas = document.getElementById("fogos");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const particles = [];
+      function criarParticula(x, y, cor) {
+        for (let i = 0; i < 100; i++) {
+          particles.push({
+            x, y,
+            cor,
+            raio: Math.random() * 3 + 1,
+            velX: (Math.random() - 0.5) * 8,
+            velY: (Math.random() - 0.5) * 8,
+            vida: 100
+          });
+        }
+      }
+
+      function animar() {
+        ctx.fillStyle = "rgba(0,0,0,0.2)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p, i) => {
+          p.x += p.velX;
+          p.y += p.velY;
+          p.vida -= 1;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.raio, 0, Math.PI * 2);
+          ctx.fillStyle = p.cor;
+          ctx.fill();
+          if (p.vida <= 0) particles.splice(i, 1);
+        });
+        requestAnimationFrame(animar);
+      }
+
+      setInterval(() => {
+        const x = Math.random() * canvas.width;
+        const y = Math.random() * canvas.height / 2;
+        const cor = `hsl(${Math.random() * 360}, 100%, 60%)`;
+        criarParticula(x, y, cor);
+      }, 800);
+
+      animar();
+    }
+  </script>
+</body>
+</html>
